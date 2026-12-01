@@ -64,13 +64,27 @@ class Peminjaman extends Model
     public function hasApprovedConflict(): bool
     {
         return static::query()
-            ->where('id', '!=', $this->id)
-            ->where('laboratorium_id', $this->laboratorium_id)
-            ->whereDate('tanggal', $this->tanggal)
+            ->bentrok($this->laboratorium_id, $this->tanggal, $this->jam_mulai, $this->jam_selesai, $this->id)
             ->status(self::STATUS_DISETUJUI)
-            ->where('jam_mulai', '<', $this->jam_selesai)
-            ->where('jam_selesai', '>', $this->jam_mulai)
             ->exists();
+    }
+
+    /**
+     * Scope: jadwal yang bertabrakan pada lab dan tanggal yang sama.
+     *
+     * Dua rentang waktu bentrok jika mulai_A < selesai_B DAN selesai_A > mulai_B.
+     * Jadi 08:00-10:00 dan 10:00-12:00 TIDAK dianggap bentrok (berurutan).
+     * Permohonan berstatus ditolak diabaikan.
+     */
+    public function scopeBentrok(Builder $query, $laboratoriumId, $tanggal, string $jamMulai, string $jamSelesai, ?int $exceptId = null): Builder
+    {
+        return $query
+            ->where('laboratorium_id', $laboratoriumId)
+            ->whereDate('tanggal', $tanggal)
+            ->where('status', '!=', self::STATUS_DITOLAK)
+            ->where('jam_mulai', '<', $jamSelesai)
+            ->where('jam_selesai', '>', $jamMulai)
+            ->when($exceptId, fn ($q) => $q->where('id', '!=', $exceptId));
     }
 
     /**
