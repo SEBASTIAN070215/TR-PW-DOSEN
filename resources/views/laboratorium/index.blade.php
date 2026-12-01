@@ -59,16 +59,21 @@
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle text-nowrap mb-0">
                 <thead class="table-light">
                     <tr>
+<<<<<<< HEAD
                         <th class="ps-3" style="width: 60px;">No</th>
 >>>>>>> afc69101f2a3b7f25289b54bcd45904f7ac635a8
+=======
+                        <th class="ps-3">No</th>
+>>>>>>> c49f24d (tambah fitur edit yang panji lupa buat)
                         <th>Kode Lab</th>
                         <th>Nama Laboratorium</th>
                         <th>Kapasitas</th>
                         <th>Lokasi</th>
                         <th>Keterangan</th>
+<<<<<<< HEAD
 <<<<<<< HEAD
                         <th>Aksi</th>
                     </tr>
@@ -116,6 +121,9 @@
 </html>
 =======
                         <th class="text-end pe-3" style="width: 150px;">Aksi</th>
+=======
+                        <th class="text-end pe-3">Aksi</th>
+>>>>>>> c49f24d (tambah fitur edit yang panji lupa buat)
                     </tr>
                 </thead>
                 <tbody>

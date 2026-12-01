@@ -36,9 +36,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/persetujuan', [PersetujuanController::class, 'index'])->name('persetujuan.index');
     Route::get('/persetujuan/{peminjaman}', [PersetujuanController::class, 'show'])->name('persetujuan.show');
-    Route::patch('/persetujuan/{peminjaman}/proses', [PersetujuanController::class, 'proses'])
-    ->name('persetujuan.proses');
-
-    // Aktifkan setelah method controller-nya dipastikan ada (lihat poin 2)
-    // Route::patch('/persetujuan/{peminjaman}', [PersetujuanController::class, 'proses'])->name('persetujuan.proses');
+    Route::patch('/persetujuan/{peminjaman}/proses', [PersetujuanController::class, 'proses'])->name('persetujuan.proses');
+    Route::get('/laboratoriums/{laboratorium}/edit', [LaboratoriumController::class, 'edit'])->name('laboratoriums.edit');
+Route::put('/laboratoriums/{laboratorium}', [LaboratoriumController::class, 'update'])->name('laboratoriums.update');
 });
+
