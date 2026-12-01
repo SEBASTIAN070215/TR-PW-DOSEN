@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;  
 use App\Models\Laboratorium;
 use App\Models\Peminjaman;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -10,6 +11,13 @@ use Tests\TestCase;
 class PersetujuanTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void                   // <-- 2. tambahkan method ini
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+    }
 
     public function test_daftar_permohonan_tampil_dan_bisa_difilter_berdasarkan_status(): void
     {

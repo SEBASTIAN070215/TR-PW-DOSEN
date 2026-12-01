@@ -11,9 +11,9 @@ return new class extends Migration
         Schema::create('peminjamans', function (Blueprint $table) {
             $table->id();
             $table->foreignId('laboratorium_id')
-                  ->constrained('laboratoriums')
-                  ->cascadeOnUpdate()
-                  ->restrictOnDelete();
+                ->constrained('laboratoriums')
+                ->cascadeOnUpdate()
+                ->restrictOnDelete();
             $table->string('nama_peminjam');
             $table->date('tanggal');
             $table->time('jam_mulai');

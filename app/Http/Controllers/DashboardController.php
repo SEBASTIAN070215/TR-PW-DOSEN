@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Laboratorium;
 use App\Models\Peminjaman;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -57,6 +58,15 @@ class DashboardController extends Controller
             ->orderBy('jam_mulai')
             ->get();
 
-        return view('dashboard', compact('metrics', 'laboratoriumTerpopuler', 'permohonanMenunggu', 'jadwalHariIni'));
+        $data = compact('metrics', 'laboratoriumTerpopuler', 'permohonanMenunggu', 'jadwalHariIni');
+
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+
+        if ($user?->isAdmin()) {
+            return view('dashboard.admin', $data);
+        }
+
+        return view('dashboard.dosen', $data);
     }
 }
