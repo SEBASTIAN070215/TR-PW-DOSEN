@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;  
 use App\Models\Laboratorium;
 use App\Models\Peminjaman;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -10,6 +11,13 @@ use Tests\TestCase;
 class DashboardTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void                   // <-- 2. tambahkan method ini
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+    }
 
     public function test_root_mengarah_ke_dashboard(): void
     {

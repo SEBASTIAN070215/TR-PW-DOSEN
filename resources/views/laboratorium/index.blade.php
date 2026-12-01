@@ -12,6 +12,14 @@
 <div class="container py-5">
     <h2 class="mb-4">Data Laboratorium</h2>
 
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="text-muted">Masuk sebagai {{ auth()->user()->name }}</span>
+        <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Logout</button>
+        </form>
+    </div>
+
     @if(session('success'))
         <div class="alert alert-success">
             {{ session('success') }}
