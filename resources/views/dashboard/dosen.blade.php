@@ -5,8 +5,8 @@
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
-        <h2 class="mb-1">Dashboard Dosen</h2>
-        <p class="text-muted mb-0">Informasi jadwal dan ketersediaan laboratorium per {{ now()->translatedFormat('d F Y') }}</p>
+        <h2 class="mb-1">Halo, {{ auth()->user()->name }}</h2>
+        <p class="text-muted mb-0">Informasi jadwal dan ketersediaan laboratorium per {{ now()->locale('id')->translatedFormat('d F Y') }}</p>
     </div>
 </div>
 
@@ -80,7 +80,7 @@
                             <td class="ps-3 text-nowrap">{{ $index + 1 }}</td>
                             <td class="fw-semibold text-nowrap">{{ $pengajuan->laboratorium->nama_lab ?? '-' }}</td>
                             <td class="text-nowrap">
-                                {{ \Carbon\Carbon::parse($pengajuan->tanggal_peminjaman ?? $pengajuan->tanggal)->translatedFormat('d M Y') }}
+                                {{ \Carbon\Carbon::parse($pengajuan->tanggal)->locale('id')->translatedFormat('d F Y') }}
                             </td>
                             <td class="text-nowrap">
                                 {{ substr($pengajuan->jam_mulai, 0, 5) }} - {{ substr($pengajuan->jam_selesai, 0, 5) }}

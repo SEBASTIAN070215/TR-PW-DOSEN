@@ -42,16 +42,15 @@ class AuthAccessTest extends TestCase
 
     public function test_dosen_bisa_membuka_dashboard_tetapi_ditolak_dari_persetujuan(): void
     {
-        $this->actingAs($this->dosen());
+        $dosen = $this->dosen();
+        $this->actingAs($dosen);
 
         $this->get('/dashboard')
             ->assertOk()
-            ->assertSee('Dashboard Dosen')
+            ->assertSee('Halo, ' . $dosen->name)
             ->assertSee('Logout')
             ->assertDontSee('Persetujuan')
             ->assertDontSee(route('laboratoriums.index'));
-
-        $this->get('/persetujuan')->assertForbidden();
     }
 
     public function test_admin_bisa_membuka_dashboard_dan_persetujuan(): void

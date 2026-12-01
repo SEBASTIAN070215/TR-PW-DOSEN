@@ -59,7 +59,7 @@
         <div class="card shadow-sm">
             <div class="card-header bg-white"><strong>Proses Permohonan</strong></div>
             <div class="card-body">
-                @if($hasConflict)
+                @if($hasConflict && $peminjaman->status !== \App\Models\Peminjaman::STATUS_DITOLAK)
                     <div class="alert alert-warning">
                         <i class="bi bi-exclamation-triangle"></i>
                         Jadwal ini bentrok dengan peminjaman lain yang sudah disetujui.
