@@ -10,14 +10,34 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'dosen@test.com'],
+        $dosens = [
             [
-                'name' => 'Dosen Pengajar',
-                'password' => Hash::make('dosen123'),
-                'role' => 'dosen',
-            ]
-        );
+                'email' => 'budi.santoso@test.com',
+                'name'  => 'Budi Santoso',
+                'pass' => 'budi123'
+            ],
+            [
+                'email' => 'andi.pratama@test.com',
+                'name'  => 'Andi Pratama',
+                'pass' => 'andi123'
+            ],
+            [
+                'email' => 'siti.rahmawati@test.com',
+                'name'  => 'Siti Rahmawati',
+                'pass' => 'siti123'
+            ],
+        ];
+
+        foreach ($dosens as $dosen) {
+            User::updateOrCreate(
+                ['email' => $dosen['email']],
+                [
+                    'name'     => $dosen['name'],
+                    'password' => Hash::make($dosen['pass']),
+                    'role'     => 'dosen',
+                ]
+            );
+        }
 
         $this->call([
             LaboratoriumSeeder::class,

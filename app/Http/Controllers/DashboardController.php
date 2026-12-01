@@ -67,6 +67,20 @@ class DashboardController extends Controller
             return view('dashboard.admin', $data);
         }
 
-        return view('dashboard.dosen', $data);
+        // Ambil daftar pengajuan milik dosen yang sedang login
+            $pengajuanSaya = Peminjaman::with('laboratorium')
+                ->when(
+                    \Illuminate\Support\Facades\Schema::hasColumn('peminjamans', 'user_id'),
+                    fn ($q) => $q->where(function ($sub) use ($user) {
+                        $sub->where('user_id', $user?->id)
+                            ->orWhere('nama_peminjam', $user?->name);
+                    }),
+                    fn ($q) => $q->where('nama_peminjam', 'like', '%' . $user?->name . '%')
+                )
+                ->orderByDesc('tanggal')
+                ->orderByDesc('jam_mulai')
+                ->get();
+
+        return view('dashboard.dosen', array_merge($data, compact('pengajuanSaya')));
     }
 }

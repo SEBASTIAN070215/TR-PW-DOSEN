@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-@include('laboratorium.form')
-=======
-@extends('layouts.admin')
+@extends('layouts.navbar')
 
 @section('title', 'Edit Laboratorium')
 
@@ -34,4 +31,3 @@
     </div>
 </div>
 @endsection
->>>>>>> c49f24d (tambah fitur edit yang panji lupa buat)

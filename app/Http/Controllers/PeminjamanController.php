@@ -21,26 +21,28 @@ class PeminjamanController extends Controller
         return view('peminjaman.create', compact('laboratoriums'));
     }
 
-    /**
-     * Simpan permohonan baru (status awal: menunggu) setelah validasi dan cek bentrok.
-     */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request)
     {
-        $data = $this->validateJadwal($request, true);
+        $validated = $request->validate([
+            'laboratorium_id' => 'required|exists:laboratoriums,id',
+            'tanggal'         => 'required|date',
+            'jam_mulai'       => 'required',
+            'jam_selesai'     => 'required|after:jam_mulai',
+            'tujuan'          => 'required|string',
+        ]);
 
-        $bentrok = $this->cariBentrok($data);
+        // Paksa nama peminjam menggunakan nama akun yang sedang login
+        $validated['nama_peminjam'] = auth()->user()->name;
+        $validated['status'] = Peminjaman::STATUS_MENUNGGU;
 
-        if ($bentrok->contains('status', Peminjaman::STATUS_DISETUJUI)) {
-            return back()->withInput()->with('bentrok', $bentrok);
+        if (\Illuminate\Support\Facades\Schema::hasColumn('peminjamans', 'user_id')) {
+            $validated['user_id'] = auth()->id();
         }
 
-        Peminjaman::create($data + ['status' => Peminjaman::STATUS_MENUNGGU]);
+        Peminjaman::create($validated);
 
-        return redirect()->route('peminjaman.create')
-            ->with('success', 'Permohonan berhasil diajukan dan menunggu persetujuan admin.')
-            ->with('warning', $bentrok->isNotEmpty()
-                ? 'Perhatian: ada permohonan lain yang masih menunggu pada jadwal yang sama. Persetujuan mengikuti keputusan admin.'
-                : null);
+        return redirect()->route('dashboard')
+            ->with('success', 'Permohonan peminjaman berhasil diajukan.');
     }
 
     /**

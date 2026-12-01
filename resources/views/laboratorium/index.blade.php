@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.navbar')
 
 @section('title', 'Data Laboratorium')
 

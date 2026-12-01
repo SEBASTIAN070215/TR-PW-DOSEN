@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.navbar')
 
 @section('title', 'Ajukan Peminjaman')
 
@@ -29,8 +29,8 @@
 
                     <div class="mb-3">
                         <label class="form-label">Nama Peminjam <span class="text-danger">*</span></label>
-                        <input type="text" name="nama_peminjam" value="{{ old('nama_peminjam') }}"
-                               class="form-control @error('nama_peminjam') is-invalid @enderror" required>
+                        <input type="text" name="nama_peminjam" value="{{ auth()->user()->name }}"
+                            class="form-control bg-light @error('nama_peminjam') is-invalid @enderror" readonly required>
                         @error('nama_peminjam')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 

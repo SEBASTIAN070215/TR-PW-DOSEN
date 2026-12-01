@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.navbar')
 
 @section('title', 'Dashboard Dosen')
 
@@ -8,40 +8,9 @@
         <h2 class="mb-1">Dashboard Dosen</h2>
         <p class="text-muted mb-0">Informasi jadwal dan ketersediaan laboratorium per {{ now()->translatedFormat('d F Y') }}</p>
     </div>
-    @if(Route::has('peminjamans.create'))
-        <a href="{{ route('peminjamans.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-1"></i> Ajukan Peminjaman
-        </a>
-    @endif
 </div>
 
-{{-- Kartu metrik ringkas untuk Dosen --}}
-@php
-    $cards = [
-        ['label' => 'Peminjaman Hari Ini', 'value' => $metrics['peminjaman_hari_ini'], 'icon' => 'bi-calendar-event', 'color' => '#0dcaf0'],
-        ['label' => 'Jumlah Laboratorium', 'value' => $metrics['total_laboratorium'], 'icon' => 'bi-building', 'color' => '#0d6efd'],
-        ['label' => 'Permohonan Menunggu', 'value' => $metrics['menunggu'], 'icon' => 'bi-hourglass-split', 'color' => '#ffc107'],
-        ['label' => 'Permohonan Disetujui', 'value' => $metrics['disetujui'], 'icon' => 'bi-check-circle', 'color' => '#198754'],
-    ];
-@endphp
-
-<div class="row g-3 mb-4">
-    @foreach($cards as $card)
-        <div class="col-sm-6 col-lg-3">
-            <div class="card metric-card shadow-sm h-100" style="--metric-color: {{ $card['color'] }}">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small text-uppercase">{{ $card['label'] }}</div>
-                        <div class="fs-2 fw-bold">{{ $card['value'] }}</div>
-                    </div>
-                    <i class="bi {{ $card['icon'] }} metric-icon" style="color: {{ $card['color'] }}"></i>
-                </div>
-            </div>
-        </div>
-    @endforeach
-</div>
-
-<div class="row g-4">
+<div class="row g-4 mb-4">
     {{-- Jadwal hari ini --}}
     <div class="col-lg-7">
         <div class="card shadow-sm h-100">
@@ -82,6 +51,62 @@
                     <li class="list-group-item text-center text-muted py-4">Belum ada data laboratorium.</li>
                 @endforelse
             </ul>
+        </div>
+    </div>
+</div>
+
+{{-- Tabel Daftar Pengajuan Peminjaman ke Admin --}}
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <strong>Daftar Pengajuan Peminjaman Saya</strong>
+        <span class="badge bg-secondary">{{ $pengajuanSaya->count() }} Pengajuan</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-nowrap">
+                    <tr>
+                        <th class="ps-3">No</th>
+                        <th>Laboratorium</th>
+                        <th>Tanggal</th>
+                        <th>Waktu</th>
+                        <th>Keperluan</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($pengajuanSaya as $index => $pengajuan)
+                        <tr>
+                            <td class="ps-3 text-nowrap">{{ $index + 1 }}</td>
+                            <td class="fw-semibold text-nowrap">{{ $pengajuan->laboratorium->nama_lab ?? '-' }}</td>
+                            <td class="text-nowrap">
+                                {{ \Carbon\Carbon::parse($pengajuan->tanggal_peminjaman ?? $pengajuan->tanggal)->translatedFormat('d M Y') }}
+                            </td>
+                            <td class="text-nowrap">
+                                {{ substr($pengajuan->jam_mulai, 0, 5) }} - {{ substr($pengajuan->jam_selesai, 0, 5) }}
+                            </td>
+                            <td class="text-muted small text-truncate" style="max-width: 240px;" title="{{ $pengajuan->tujuan }}">
+                                {{ $pengajuan->tujuan ?? '-' }}
+                            </td>
+                            <td class="text-nowrap">
+                                @php
+                                    $status = strtolower($pengajuan->status ?? 'menunggu');
+                                    $badgeClass = match($status) {
+                                        'disetujui', 'approved' => 'bg-success',
+                                        'ditolak', 'rejected'   => 'bg-danger',
+                                        default                 => 'bg-warning text-dark',
+                                    };
+                                @endphp
+                                <span class="badge {{ $badgeClass }}">{{ ucfirst($status) }}</span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Belum ada pengajuan peminjaman yang dikirim ke admin.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

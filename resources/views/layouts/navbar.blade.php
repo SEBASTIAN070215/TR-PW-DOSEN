@@ -17,7 +17,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
         <a class="navbar-brand" href="{{ route('dashboard') }}">
-            <i class="bi bi-pc-display"></i> Lab Admin
+            <i class="bi bi-pc-display"></i> Peminjaman Laboratorium 
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
             <span class="navbar-toggler-icon"></span>
@@ -32,9 +32,11 @@
 
             @if(!auth()->user()?->isAdmin())
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url('/peminjaman/ajukan') }}">
+                    @if(Route::has('peminjaman.create'))
+                    <a class="nav-link" href="{{ route('peminjaman.create') }}">
                         <i class="bi bi-calendar-plus"></i> Ajukan Peminjaman
                     </a>
+                    @endif
                 </li>
             @endif
 
