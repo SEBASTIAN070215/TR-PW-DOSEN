@@ -19,19 +19,16 @@ Route::middleware('guest')->group(function () {
         ->name('login.attempt');
 });
 
-<<<<<<< HEAD
 Route::get('/peminjaman/ajukan', [PeminjamanController::class, 'create'])->name('peminjaman.create');
 Route::post('/peminjaman/ajukan', [PeminjamanController::class, 'store'])->name('peminjaman.store');
 Route::get('/peminjaman/cek-jadwal', [PeminjamanController::class, 'cekJadwal'])->name('peminjaman.cek');
 
 Route::resource('laboratoriums', LaboratoriumController::class);
-=======
 // Semua pengguna yang sudah masuk (admin & dosen)
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
->>>>>>> 4aa0c23 (Menambah fitur login)
 
 // Khusus admin: manajemen & persetujuan
 Route::middleware(['auth', 'role:admin'])->group(function () {

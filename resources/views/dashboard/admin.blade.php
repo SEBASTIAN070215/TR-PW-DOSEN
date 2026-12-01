@@ -3,7 +3,7 @@
 @section('title', 'Dashboard')
 
 @section('content')
-<h2 class="mb-1">Dashboard</h2>
+<h2 class="mb-1">Dashboard Admin</h2>
 <p class="text-muted mb-4">Ringkasan peminjaman laboratorium per {{ now()->translatedFormat('d F Y') }}</p>
 
 {{-- Kartu metrik utama --}}

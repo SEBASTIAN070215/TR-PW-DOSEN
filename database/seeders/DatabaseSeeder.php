@@ -11,11 +11,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'admin@lab.test'],
+            ['email' => 'dosen@example.com'],
             [
-                'name' => 'Admin Laboratorium',
-                'password' => Hash::make('password123'),
-                'role' => 'admin',
+                'name' => 'Dosen Pengajar',
+                'password' => Hash::make('dosen123'),
+                'role' => 'dosen',
             ]
         );
 

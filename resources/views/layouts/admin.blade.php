@@ -22,18 +22,23 @@
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
             <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="collapse navbar-collapse" id="navMenu">
-            <ul class="navbar-nav ms-auto">
+    <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+            </li>
+
+            @if(!auth()->user()?->isAdmin())
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
-                        <i class="bi bi-speedometer2"></i> Dashboard
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('peminjaman.*') ? 'active' : '' }}" href="{{ route('peminjaman.create') }}">
+                    <a class="nav-link" href="{{ url('/peminjaman/ajukan') }}">
                         <i class="bi bi-calendar-plus"></i> Ajukan Peminjaman
                     </a>
                 </li>
+            @endif
+
+            @if(auth()->user()?->isAdmin())
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('persetujuan.*') ? 'active' : '' }}" href="{{ route('persetujuan.index') }}">
                         <i class="bi bi-clipboard-check"></i> Persetujuan
@@ -44,8 +49,19 @@
                         <i class="bi bi-building"></i> Laboratorium
                     </a>
                 </li>
-            </ul>
-        </div>
+            @endif
+
+            @auth
+                <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+                    <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </li>
+            @endauth
+        </ul>
     </div>
 </nav>
 

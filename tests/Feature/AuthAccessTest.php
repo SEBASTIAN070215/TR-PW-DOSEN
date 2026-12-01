@@ -44,7 +44,13 @@ class AuthAccessTest extends TestCase
     {
         $this->actingAs($this->dosen());
 
-        $this->get('/dashboard')->assertOk();
+        $this->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Dashboard Dosen')
+            ->assertSee('Logout')
+            ->assertDontSee('Persetujuan')
+            ->assertDontSee(route('laboratoriums.index'));
+
         $this->get('/persetujuan')->assertForbidden();
     }
 
@@ -52,7 +58,13 @@ class AuthAccessTest extends TestCase
     {
         $this->actingAs($this->admin());
 
-        $this->get('/dashboard')->assertOk();
+        $this->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Dashboard Admin')
+            ->assertSee('Logout')
+            ->assertSee('Persetujuan')
+            ->assertSee('Laboratorium');
+
         $this->get('/persetujuan')->assertOk();
     }
 
