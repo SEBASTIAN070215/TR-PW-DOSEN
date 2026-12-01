@@ -100,14 +100,25 @@ class PeminjamanController extends Controller
         ]);
     }
 
-    /**
-     * Cari jadwal yang bentrok (menunggu/disetujui) pada lab, tanggal, dan jam yang sama.
-     */
     private function cariBentrok(array $data)
     {
         return Peminjaman::query()
             ->bentrok($data['laboratorium_id'], $data['tanggal'], $data['jam_mulai'], $data['jam_selesai'])
             ->orderBy('jam_mulai')
             ->get();
+    }
+
+    public function show(Peminjaman $peminjaman)
+    {
+        $user = auth()->user();
+
+        // Cegah dosen melihat detail pengajuan milik orang lain
+        if ($user->role === 'dosen' && $peminjaman->nama_peminjam !== $user->name) {
+            abort(403, 'Anda tidak memiliki akses ke detail permohonan ini.');
+        }
+
+        $peminjaman->load('laboratorium');
+
+        return view('peminjaman.show', compact('peminjaman'));
     }
 }

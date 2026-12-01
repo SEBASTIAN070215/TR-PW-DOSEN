@@ -38,6 +38,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/persetujuan/{peminjaman}', [PersetujuanController::class, 'show'])->name('persetujuan.show');
     Route::patch('/persetujuan/{peminjaman}/proses', [PersetujuanController::class, 'proses'])->name('persetujuan.proses');
     Route::get('/laboratoriums/{laboratorium}/edit', [LaboratoriumController::class, 'edit'])->name('laboratoriums.edit');
-Route::put('/laboratoriums/{laboratorium}', [LaboratoriumController::class, 'update'])->name('laboratoriums.update');
+    Route::put('/laboratoriums/{laboratorium}', [LaboratoriumController::class, 'update'])->name('laboratoriums.update');
+    Route::get('/peminjaman/{peminjaman}', [PeminjamanController::class, 'show'])->name('peminjaman.show');
 });
 

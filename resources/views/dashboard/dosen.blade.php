@@ -5,8 +5,8 @@
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
-        <h2 class="mb-1">Halo, {{ auth()->user()->name }}</h2>
-        <p class="text-muted mb-0">Informasi jadwal dan ketersediaan laboratorium per {{ now()->locale('id')->translatedFormat('d F Y') }}</p>
+        <h2 class="mb-1">Dashboard Dosen</h2>
+        <p class="text-muted mb-0">Halo, {{ auth()->user()->name }}</p>
     </div>
 </div>
 
@@ -15,7 +15,7 @@
     <div class="col-lg-7">
         <div class="card shadow-sm h-100">
             <div class="card-header bg-white">
-                <strong>Jadwal Penggunaan Laboratorium Hari Ini</strong>
+                <strong>Jadwal Penggunaan Laboratorium ({{ now()->locale('id')->translatedFormat('d F Y') }})</strong>
             </div>
             <ul class="list-group list-group-flush">
                 @forelse($jadwalHariIni as $item)
@@ -70,34 +70,26 @@
                         <th>Laboratorium</th>
                         <th>Tanggal</th>
                         <th>Waktu</th>
-                        <th>Keperluan</th>
                         <th>Status</th>
+                        <th class="text-end pe-3">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($pengajuanSaya as $index => $pengajuan)
                         <tr>
-                            <td class="ps-3 text-nowrap">{{ $index + 1 }}</td>
-                            <td class="fw-semibold text-nowrap">{{ $pengajuan->laboratorium->nama_lab ?? '-' }}</td>
-                            <td class="text-nowrap">
-                                {{ \Carbon\Carbon::parse($pengajuan->tanggal)->locale('id')->translatedFormat('d F Y') }}
+                            <td class="ps-3">{{ $index + 1 }}</td>
+                            <td class="fw-semibold">{{ $pengajuan->laboratorium->nama_lab ?? '-' }}</td>
+                            <td class="text-nowrap">{{ \Carbon\Carbon::parse($pengajuan->tanggal)->locale('id')->translatedFormat('d F Y') }}</td>
+                            <td class="text-nowrap">{{ substr($pengajuan->jam_mulai, 0, 5) }} - {{ substr($pengajuan->jam_selesai, 0, 5) }}</td>
+                            <td>
+                                <span class="badge {{ $pengajuan->statusBadgeClass() }}">
+                                    {{ $pengajuan->statusLabel() }}
+                                </span>
                             </td>
-                            <td class="text-nowrap">
-                                {{ substr($pengajuan->jam_mulai, 0, 5) }} - {{ substr($pengajuan->jam_selesai, 0, 5) }}
-                            </td>
-                            <td class="text-muted small text-truncate" style="max-width: 240px;" title="{{ $pengajuan->tujuan }}">
-                                {{ $pengajuan->tujuan ?? '-' }}
-                            </td>
-                            <td class="text-nowrap">
-                                @php
-                                    $status = strtolower($pengajuan->status ?? 'menunggu');
-                                    $badgeClass = match($status) {
-                                        'disetujui', 'approved' => 'bg-success',
-                                        'ditolak', 'rejected'   => 'bg-danger',
-                                        default                 => 'bg-warning text-dark',
-                                    };
-                                @endphp
-                                <span class="badge {{ $badgeClass }}">{{ ucfirst($status) }}</span>
+                            <td class="text-end pe-3 text-nowrap">
+                                <a href="{{ route('peminjaman.show', $pengajuan) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Detail
+                                </a>
                             </td>
                         </tr>
                     @empty

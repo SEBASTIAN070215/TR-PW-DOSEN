@@ -47,7 +47,7 @@ class AuthAccessTest extends TestCase
 
         $this->get('/dashboard')
             ->assertOk()
-            ->assertSee('Halo, ' . $dosen->name)
+            ->assertSee('Dashboard Dosen')
             ->assertSee('Logout')
             ->assertDontSee('Persetujuan')
             ->assertDontSee(route('laboratoriums.index'));
