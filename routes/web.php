@@ -1,10 +1,18 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LaboratoriumController;
+use App\Http\Controllers\PersetujuanController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('dashboard');
 });
 
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
 Route::resource('laboratoriums', LaboratoriumController::class);
+
+Route::get('/persetujuan', [PersetujuanController::class, 'index'])->name('persetujuan.index');
+Route::get('/persetujuan/{peminjaman}', [PersetujuanController::class, 'show'])->name('persetujuan.show');
+Route::patch('/persetujuan/{peminjaman}', [PersetujuanController::class, 'proses'])->name('persetujuan.proses');
