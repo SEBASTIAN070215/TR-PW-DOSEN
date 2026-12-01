@@ -9,7 +9,7 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::firstOrNew(['email' => 'admin@example.com']);
+        $user = User::firstOrNew(['email' => 'admin@test.com']);
 
         $user->forceFill([
             'name' => 'Administrator',
