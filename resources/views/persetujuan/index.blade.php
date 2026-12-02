@@ -103,6 +103,7 @@
                                         <i class="bi bi-eye"></i>
                                     </a>
 
+                                    {{-- Di dalam kolom Aksi pada tabel --}}
                                     @if($p->status === \App\Models\Peminjaman::STATUS_MENUNGGU)
                                         <form action="{{ route('persetujuan.proses', $p) }}" method="POST" class="d-inline">
                                             @csrf
@@ -113,9 +114,12 @@
                                             </button>
                                         </form>
 
-                                        <a href="{{ route('persetujuan.show', $p) }}" class="btn btn-sm btn-danger">
+                                        <button type="button"
+                                                class="btn btn-sm btn-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#tolakModal-{{ $p->id }}">
                                             <i class="bi bi-x-lg"></i> Tolak
-                                        </a>
+                                        </button>
                                     @else
                                         <form action="{{ route('persetujuan.proses', $p) }}" method="POST" class="d-inline">
                                             @csrf
@@ -142,31 +146,52 @@
     </div>
 </div>
 
-{{-- Modal tolak permohonan --}}
-<div class="modal fade" id="modalTolak" tabindex="-1">
-    <div class="modal-dialog">
-        <form method="POST" class="modal-content" id="formTolak">
-            @csrf
-            @method('PATCH')
-            <input type="hidden" name="status" value="ditolak">
-            <input type="hidden" name="filter_status" value="{{ $status }}">
-            <div class="modal-header">
-                <h5 class="modal-title">Tolak Permohonan</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+{{-- Modal Konfirmasi Penolakan --}}
+@foreach($peminjamans as $p)
+    @if($p->status === \App\Models\Peminjaman::STATUS_MENUNGGU)
+        <div class="modal fade" id="tolakModal-{{ $p->id }}" tabindex="-1" aria-labelledby="tolakModalLabel-{{ $p->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form action="{{ route('persetujuan.proses', $p) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="status" value="{{ \App\Models\Peminjaman::STATUS_DITOLAK }}">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold" id="tolakModalLabel-{{ $p->id }}">Konfirmasi Penolakan</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+
+                        <div class="modal-body text-start">
+                            <p class="mb-3">
+                                Tolak permohonan dari <strong>{{ $p->nama_peminjam }}</strong>?
+                            </p>
+
+                            <div class="mb-2">
+                                <label for="catatan_admin_{{ $p->id }}" class="form-label fw-semibold">
+                                    Alasan Penolakan
+                                </label>
+                                <textarea name="catatan_admin"
+                                        id="catatan_admin_{{ $p->id }}"
+                                        class="form-control"
+                                        rows="3"
+                                        placeholder="Contoh: Bentrok dengan jadwal praktikum."
+                                        required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-x-lg"></i> Tolak Permohonan
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
-            <div class="modal-body">
-                <p>Tolak permohonan dari <strong id="namaTolak"></strong>?</p>
-                <label class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
-                <textarea name="catatan_admin" class="form-control" rows="3" required
-                          placeholder="Contoh: Bentrok dengan jadwal praktikum."></textarea>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-danger">Tolak Permohonan</button>
-            </div>
-        </form>
-    </div>
-</div>
+        </div>
+    @endif
+@endforeach
 @endsection
 
 @push('scripts')

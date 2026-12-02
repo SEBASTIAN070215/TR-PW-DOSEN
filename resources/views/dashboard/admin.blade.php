@@ -60,14 +60,17 @@
 <div class="row g-4">
     {{-- Permohonan menunggu --}}
     <div class="col-lg-7">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                <strong>Permohonan Menunggu Persetujuan</strong>
-                <a href="{{ route('persetujuan.index', ['status' => 'menunggu']) }}" class="btn btn-sm btn-outline-primary">Proses Semua</a>
-            </div>
-            <div class="card-body p-0">
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <strong>Permohonan Menunggu Persetujuan</strong>
+            <a href="{{ route('persetujuan.index') }}" class="btn btn-sm btn-outline-primary">
+                Proses Semua
+            </a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive" style="{{ $permohonanMenunggu->count() > 5 ? 'max-height: 365px; overflow-y: auto;' : '' }}">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+                    <thead class="table-light text-nowrap sticky-top" style="z-index: 1;">
                         <tr>
                             <th>Peminjam</th>
                             <th>Laboratorium</th>
@@ -80,23 +83,28 @@
                             <tr>
                                 <td>{{ $item->nama_peminjam }}</td>
                                 <td>{{ $item->laboratorium->nama_lab ?? '-' }}</td>
-                                <td>
-                                    {{ $item->tanggal->translatedFormat('d M Y') }}
-                                    <small class="text-muted d-block">{{ substr($item->jam_mulai, 0, 5) }} - {{ substr($item->jam_selesai, 0, 5) }}</small>
+                                <td class="text-nowrap">
+                                    <div>{{ \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d M Y') }}</div>
+                                    <small class="text-muted">{{ substr($item->jam_mulai, 0, 5) }} - {{ substr($item->jam_selesai, 0, 5) }}</small>
                                 </td>
-                                <td class="text-end">
-                                    <a href="{{ route('persetujuan.show', $item) }}" class="btn btn-sm btn-primary">Proses</a>
+                                <td class="text-end text-nowrap">
+                                    <a href="{{ route('persetujuan.show', $item) }}" class="btn btn-sm btn-primary">
+                                        Proses
+                                    </a>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-4">Tidak ada permohonan yang menunggu.</td>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    Tidak ada permohonan yang menunggu persetujuan.
+                                </td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
         </div>
+    </div>
     </div>
 
     <div class="col-lg-5 d-flex flex-column gap-4">

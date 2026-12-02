@@ -64,15 +64,17 @@ class PersetujuanController extends Controller
     public function proses(Request $request, Peminjaman $peminjaman): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => ['required', Rule::in(array_keys(Peminjaman::STATUSES))],
-            'catatan_admin' => [
-                Rule::requiredIf($request->input('status') === Peminjaman::STATUS_DITOLAK),
-                'nullable',
-                'string',
-                'max:1000',
-            ],
-        ], [
-            'catatan_admin.required' => 'Alasan penolakan wajib diisi.',
+            'status' => ['required', 'in:' . implode(',', [
+                Peminjaman::STATUS_MENUNGGU,
+                Peminjaman::STATUS_DISETUJUI,
+                Peminjaman::STATUS_DITOLAK,
+            ])],
+            'catatan_admin' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $peminjaman->update([
+            'status' => $validated['status'],
+            'catatan_admin' => $validated['status'] === Peminjaman::STATUS_DITOLAK? ($validated['catatan_admin'] ?? null): null,
         ]);
 
         $peminjaman->status = $validated['status'];

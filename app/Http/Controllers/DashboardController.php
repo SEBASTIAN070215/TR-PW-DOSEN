@@ -49,7 +49,6 @@ class DashboardController extends Controller
             ->status(Peminjaman::STATUS_MENUNGGU)
             ->orderBy('tanggal')
             ->orderBy('jam_mulai')
-            ->take(5)
             ->get();
 
         $jadwalHariIni = Peminjaman::with('laboratorium')
