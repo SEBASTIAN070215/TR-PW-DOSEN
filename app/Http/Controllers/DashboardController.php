@@ -68,18 +68,11 @@ class DashboardController extends Controller
         }
 
         // Ambil daftar pengajuan milik dosen yang sedang login
-            $pengajuanSaya = Peminjaman::with('laboratorium')
-                ->when(
-                    \Illuminate\Support\Facades\Schema::hasColumn('peminjamans', 'user_id'),
-                    fn ($q) => $q->where(function ($sub) use ($user) {
-                        $sub->where('user_id', $user?->id)
-                            ->orWhere('nama_peminjam', $user?->name);
-                    }),
-                    fn ($q) => $q->where('nama_peminjam', 'like', '%' . $user?->name . '%')
-                )
-                ->orderByDesc('tanggal')
-                ->orderByDesc('jam_mulai')
-                ->get();
+        $pengajuanSaya = Peminjaman::with('laboratorium')
+            ->where('nama_peminjam', $user->name)
+            ->latest('tanggal')
+            ->latest('jam_mulai')
+            ->get();
 
         return view('dashboard.dosen', array_merge($data, compact('pengajuanSaya')));
     }

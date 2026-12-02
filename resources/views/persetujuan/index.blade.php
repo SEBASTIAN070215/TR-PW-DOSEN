@@ -49,82 +49,96 @@
 </form>
 
 <div class="card shadow-sm">
-    <div class="card-body table-responsive">
-        <table class="table table-bordered table-striped align-middle mb-3">
-            <thead class="table-dark">
-                <tr>
-                    <th>No</th>
-                    <th>Peminjam</th>
-                    <th>Laboratorium</th>
-                    <th>Jadwal</th>
-                    <th>Tujuan</th>
-                    <th>Status</th>
-                    <th style="width: 230px">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($peminjamans as $item)
-                <tr>
-                    <td>{{ $loop->iteration + ($peminjamans->currentPage() - 1) * $peminjamans->perPage() }}</td>
-                    <td>{{ $item->nama_peminjam }}</td>
-                    <td>{{ $item->laboratorium->nama_lab ?? '-' }}</td>
-                    <td>
-                        {{ $item->tanggal->translatedFormat('d M Y') }}<br>
-                        <small class="text-muted">{{ substr($item->jam_mulai, 0, 5) }} - {{ substr($item->jam_selesai, 0, 5) }}</small>
-                    </td>
-                    <td>{{ \Illuminate\Support\Str::limit($item->tujuan, 50) }}</td>
-                    <td>
-                        <span class="badge {{ $item->statusBadgeClass() }}">{{ $item->statusLabel() }}</span>
-                        @if($item->catatan_admin)
-                            <i class="bi bi-chat-left-text text-muted ms-1" title="{{ $item->catatan_admin }}"></i>
-                        @endif
-                    </td>
-                    <td>
-                        <a href="{{ route('persetujuan.show', $item) }}" class="btn btn-info btn-sm text-white" title="Detail">
-                            <i class="bi bi-eye"></i>
-                        </a>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark text-nowrap">
+                    <tr>
+                        <th class="text-center" style="width: 50px;">No</th>
+                        <th>Peminjam</th>
+                        <th>Laboratorium</th>
+                        <th>Jadwal</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center" style="width: 210px;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($peminjamans as $index => $p)
+                        <tr>
+                            <td class="text-center text-muted">
+                                {{ method_exists($peminjamans, 'firstItem') ? $peminjamans->firstItem() + $index : $index + 1 }}
+                            </td>
 
-                        @if($item->status === \App\Models\Peminjaman::STATUS_MENUNGGU)
-                            <form action="{{ route('persetujuan.proses', $item) }}" method="POST" class="d-inline"
-                                  onsubmit="return confirm('Setujui permohonan dari ' + @js($item->nama_peminjam) + '?')">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="status" value="disetujui">
-                                <input type="hidden" name="filter_status" value="{{ $status }}">
-                                <button type="submit" class="btn btn-success btn-sm">
-                                    <i class="bi bi-check-lg"></i> Setujui
-                                </button>
-                            </form>
+                            <td class="fw-semibold text-nowrap">
+                                {{ $p->nama_peminjam }}
+                            </td>
 
-                            <button type="button" class="btn btn-danger btn-sm"
-                                    data-bs-toggle="modal" data-bs-target="#modalTolak"
-                                    data-action="{{ route('persetujuan.proses', $item) }}"
-                                    data-nama="{{ $item->nama_peminjam }}">
-                                <i class="bi bi-x-lg"></i> Tolak
-                            </button>
-                        @else
-                            <form action="{{ route('persetujuan.proses', $item) }}" method="POST" class="d-inline"
-                                  onsubmit="return confirm('Kembalikan permohonan ini ke status menunggu?')">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="status" value="menunggu">
-                                <input type="hidden" name="filter_status" value="{{ $status }}">
-                                <button type="submit" class="btn btn-outline-secondary btn-sm">
-                                    <i class="bi bi-arrow-counterclockwise"></i> Batalkan
-                                </button>
-                            </form>
-                        @endif
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="7" class="text-center">Tidak ada permohonan peminjaman.</td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
+                            <td>
+                                <div class="fw-medium">{{ $p->laboratorium->nama_lab ?? '-' }}</div>
+                                @if(!empty($p->laboratorium->kode_lab))
+                                    <small class="text-muted">{{ $p->laboratorium->kode_lab }}</small>
+                                @endif
+                            </td>
 
-        {{ $peminjamans->links('pagination::bootstrap-5') }}
+                            <td class="text-nowrap">
+                                <div class="fw-medium">
+                                    {{ \Carbon\Carbon::parse($p->tanggal)->locale('id')->translatedFormat('d F Y') }}
+                                </div>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>{{ substr($p->jam_mulai, 0, 5) }} - {{ substr($p->jam_selesai, 0, 5) }}
+                                </small>
+                            </td>
+
+                            <td class="text-center text-nowrap">
+                                <span class="badge {{ $p->statusBadgeClass() }}">
+                                    {{ $p->statusLabel() }}
+                                </span>
+                            </td>
+
+                            <td class="text-center text-nowrap">
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <a href="{{ route('persetujuan.show', $p) }}"
+                                       class="btn btn-sm btn-outline-info"
+                                       title="Detail Permohonan">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    @if($p->status === \App\Models\Peminjaman::STATUS_MENUNGGU)
+                                        <form action="{{ route('persetujuan.proses', $p) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="{{ \App\Models\Peminjaman::STATUS_DISETUJUI }}">
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="bi bi-check-lg"></i> Setujui
+                                            </button>
+                                        </form>
+
+                                        <a href="{{ route('persetujuan.show', $p) }}" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-x-lg"></i> Tolak
+                                        </a>
+                                    @else
+                                        <form action="{{ route('persetujuan.proses', $p) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="{{ \App\Models\Peminjaman::STATUS_MENUNGGU }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-arrow-counterclockwise"></i> Batalkan
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                Belum ada data permohonan peminjaman.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 

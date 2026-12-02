@@ -28,6 +28,7 @@ Route::resource('laboratoriums', LaboratoriumController::class);
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/peminjaman/{peminjaman}', [PeminjamanController::class, 'show'])->name('peminjaman.show');
 });
 
 // Khusus admin: manajemen & persetujuan
@@ -39,6 +40,5 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::patch('/persetujuan/{peminjaman}/proses', [PersetujuanController::class, 'proses'])->name('persetujuan.proses');
     Route::get('/laboratoriums/{laboratorium}/edit', [LaboratoriumController::class, 'edit'])->name('laboratoriums.edit');
     Route::put('/laboratoriums/{laboratorium}', [LaboratoriumController::class, 'update'])->name('laboratoriums.update');
-    Route::get('/peminjaman/{peminjaman}', [PeminjamanController::class, 'show'])->name('peminjaman.show');
 });
 
