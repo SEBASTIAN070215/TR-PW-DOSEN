@@ -59,7 +59,7 @@
                         <th>Laboratorium</th>
                         <th>Jadwal</th>
                         <th class="text-center">Status</th>
-                        <th class="text-center" style="width: 210px;">Aksi</th>
+                        <th class="text-center" style="width: 140px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -96,41 +96,12 @@
                             </td>
 
                             <td class="text-center text-nowrap">
-                                <div class="d-inline-flex align-items-center gap-1">
-                                    <a href="{{ route('persetujuan.show', $p) }}"
-                                       class="btn btn-sm btn-outline-info"
-                                       title="Detail Permohonan">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-
-                                    {{-- Di dalam kolom Aksi pada tabel --}}
-                                    @if($p->status === \App\Models\Peminjaman::STATUS_MENUNGGU)
-                                        <form action="{{ route('persetujuan.proses', $p) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="status" value="{{ \App\Models\Peminjaman::STATUS_DISETUJUI }}">
-                                            <button type="submit" class="btn btn-sm btn-success">
-                                                <i class="bi bi-check-lg"></i> Setujui
-                                            </button>
-                                        </form>
-
-                                        <button type="button"
-                                                class="btn btn-sm btn-danger"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#tolakModal-{{ $p->id }}">
-                                            <i class="bi bi-x-lg"></i> Tolak
-                                        </button>
-                                    @else
-                                        <form action="{{ route('persetujuan.proses', $p) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="status" value="{{ \App\Models\Peminjaman::STATUS_MENUNGGU }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                                <i class="bi bi-arrow-counterclockwise"></i> Batalkan
-                                            </button>
-                                        </form>
-                                    @endif
-                                </div>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#detailPersetujuanModal-{{ $p->id }}">
+                                    <i class="bi bi-eye"></i> Detail
+                                </button>
                             </td>
                         </tr>
                     @empty
@@ -146,51 +117,97 @@
     </div>
 </div>
 
-{{-- Modal Konfirmasi Penolakan --}}
+{{-- Popup Modal Detail & Proses Persetujuan --}}
 @foreach($peminjamans as $p)
-    @if($p->status === \App\Models\Peminjaman::STATUS_MENUNGGU)
-        <div class="modal fade" id="tolakModal-{{ $p->id }}" tabindex="-1" aria-labelledby="tolakModalLabel-{{ $p->id }}" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <form action="{{ route('persetujuan.proses', $p) }}" method="POST">
-                        @csrf
-                        @method('PATCH')
-                        <input type="hidden" name="status" value="{{ \App\Models\Peminjaman::STATUS_DITOLAK }}">
+    <div class="modal fade" id="detailPersetujuanModal-{{ $p->id }}" tabindex="-1" aria-labelledby="detailPersetujuanLabel-{{ $p->id }}" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="detailPersetujuanLabel-{{ $p->id }}">Detail Permohonan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
 
-                        <div class="modal-header">
-                            <h5 class="modal-title fw-bold" id="tolakModalLabel-{{ $p->id }}">Konfirmasi Penolakan</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                        </div>
+                <div class="modal-body text-start">
+                    <table class="table table-borderless mb-0">
+                        <tr>
+                            <th style="width: 180px">Status</th>
+                            <td>
+                                <span class="badge {{ $p->statusBadgeClass() }} fs-6">
+                                    {{ $p->statusLabel() }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Nama Peminjam</th>
+                            <td>{{ $p->nama_peminjam }}</td>
+                        </tr>
+                        <tr>
+                            <th>Laboratorium</th>
+                            <td>
+                                {{ $p->laboratorium->nama_lab ?? '-' }}
+                                <small class="text-muted">
+                                    ({{ $p->laboratorium->kode_lab ?? '-' }} &middot; {{ $p->laboratorium->lokasi ?? '-' }})
+                                </small>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Tanggal</th>
+                            <td>{{ \Carbon\Carbon::parse($p->tanggal)->locale('id')->translatedFormat('l, d F Y') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Jam</th>
+                            <td>{{ substr($p->jam_mulai, 0, 5) }} - {{ substr($p->jam_selesai, 0, 5) }}</td>
+                        </tr>
+                        <tr>
+                            <th>Tujuan</th>
+                            <td>{{ $p->tujuan }}</td>
+                        </tr>
+                        <tr>
+                            <th>Diajukan</th>
+                            <td>{{ $p->created_at?->locale('id')->translatedFormat('l, d F Y (H:i)') ?? '-' }}</td>
+                        </tr>
+                    </table>
 
-                        <div class="modal-body text-start">
-                            <p class="mb-3">
-                                Tolak permohonan dari <strong>{{ $p->nama_peminjam }}</strong>?
-                            </p>
+                    {{-- Panel Form Penolakan (muncul saat tombol Tolak di modal diklik) --}}
+                    @if($p->status === \App\Models\Peminjaman::STATUS_MENUNGGU)
+                    
+                    @endif
+                </div>
 
-                            <div class="mb-2">
-                                <label for="catatan_admin_{{ $p->id }}" class="form-label fw-semibold">
-                                    Alasan Penolakan
-                                </label>
-                                <textarea name="catatan_admin"
-                                        id="catatan_admin_{{ $p->id }}"
-                                        class="form-control"
-                                        rows="3"
-                                        placeholder="Contoh: Bentrok dengan jadwal praktikum."
-                                        required></textarea>
-                            </div>
-                        </div>
+                <div class="modal-footer justify-content-end">
 
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                            <button type="submit" class="btn btn-danger">
-                                <i class="bi bi-x-lg"></i> Tolak Permohonan
+                    <div class="d-flex gap-2">
+                        @if($p->status === \App\Models\Peminjaman::STATUS_MENUNGGU)
+                            <button type="button"
+                                    class="btn btn-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#tolakModal-{{ $p->id }}">
+                                <i class="bi bi-x-lg"></i> Tolak
                             </button>
-                        </div>
-                    </form>
+
+                            <form action="{{ route('persetujuan.proses', $p) }}" method="POST" class="d-inline">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="{{ \App\Models\Peminjaman::STATUS_DISETUJUI }}">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-lg"></i> Setujui
+                                </button>
+                            </form>
+                        @else
+                            <form action="{{ route('persetujuan.proses', $p) }}" method="POST" class="d-inline">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="{{ \App\Models\Peminjaman::STATUS_MENUNGGU }}">
+                                <button type="submit" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Batalkan Status
+                                </button>
+                            </form>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>
-    @endif
+    </div>
 @endforeach
 @endsection
 

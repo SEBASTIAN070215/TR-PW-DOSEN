@@ -39,12 +39,8 @@
                         <td>{{ substr($peminjaman->jam_mulai, 0, 5) }} - {{ substr($peminjaman->jam_selesai, 0, 5) }}</td>
                     </tr>
                     <tr>
-                        <th>Tujuan</th>
+                        <th>Tujuan Peminjaman</th>
                         <td>{{ $peminjaman->tujuan }}</td>
-                    </tr>
-                    <tr>
-                        <th>Catatan Admin</th>
-                        <td>{{ $peminjaman->catatan_admin ?? '-' }}</td>
                     </tr>
                     <tr>
                         <th>Diajukan</th>
