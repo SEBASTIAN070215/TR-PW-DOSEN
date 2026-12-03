@@ -222,7 +222,7 @@
 
                         <div class="modal-body text-start">
                             <p class="mb-3">
-                                Apakah anda yakin ingin membatalkan permohonan dari <strong>{{ $p->nama_peminjam }}</strong>?
+                                Tolak Permohonan dari <strong>{{ $p->nama_peminjam }}</strong>?
                             </p>
 
                             <div class="mb-2">
