@@ -117,7 +117,7 @@
     </div>
 </div>
 
-{{-- Popup Modal Detail & Proses Persetujuan --}}
+{{-- Modal Detail Permohonan --}}
 @foreach($peminjamans as $p)
     <div class="modal fade" id="detailPersetujuanModal-{{ $p->id }}" tabindex="-1" aria-labelledby="detailPersetujuanLabel-{{ $p->id }}" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -167,15 +167,9 @@
                             <td>{{ $p->created_at?->locale('id')->translatedFormat('l, d F Y (H:i)') ?? '-' }}</td>
                         </tr>
                     </table>
-
-                    {{-- Panel Form Penolakan (muncul saat tombol Tolak di modal diklik) --}}
-                    @if($p->status === \App\Models\Peminjaman::STATUS_MENUNGGU)
-                    
-                    @endif
                 </div>
 
                 <div class="modal-footer justify-content-end">
-
                     <div class="d-flex gap-2">
                         @if($p->status === \App\Models\Peminjaman::STATUS_MENUNGGU)
                             <button type="button"
@@ -209,14 +203,56 @@
         </div>
     </div>
 @endforeach
-@endsection
 
-@push('scripts')
-<script>
-    document.getElementById('modalTolak').addEventListener('show.bs.modal', function (event) {
-        const button = event.relatedTarget;
-        document.getElementById('formTolak').action = button.dataset.action;
-        document.getElementById('namaTolak').textContent = button.dataset.nama;
-    });
-</script>
-@endpush
+{{-- Modal Konfirmasi Penolakan --}}
+@foreach($peminjamans as $p)
+    @if($p->status === \App\Models\Peminjaman::STATUS_MENUNGGU)
+        <div class="modal fade" id="tolakModal-{{ $p->id }}" tabindex="-1" aria-labelledby="tolakModalLabel-{{ $p->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form action="{{ route('persetujuan.proses', $p) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="status" value="{{ \App\Models\Peminjaman::STATUS_DITOLAK }}">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold" id="tolakModalLabel-{{ $p->id }}">Konfirmasi Penolakan</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+
+                        <div class="modal-body text-start">
+                            <p class="mb-3">
+                                Apakah anda yakin ingin membatalkan permohonan dari <strong>{{ $p->nama_peminjam }}</strong>?
+                            </p>
+
+                            <div class="mb-2">
+                                <label for="catatan_admin_{{ $p->id }}" class="form-label fw-semibold">
+                                    Alasan Penolakan
+                                </label>
+                                <textarea name="catatan_admin"
+                                        id="catatan_admin_{{ $p->id }}"
+                                        class="form-control"
+                                        rows="3"
+                                        placeholder="Masukkan alasan penolakan..."
+                                        required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer justify-content-end">
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#detailPersetujuanModal-{{ $p->id }}">
+                                Kembali
+                            </button>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-x-lg"></i> Tolak Permohonan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endif
+@endforeach
+@endsection
